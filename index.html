@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><title>Crypto IA Pro v0.8</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--line:#25344a;--txt:#edf3fb;--muted:#91a2b9;--green:#39d6a0;--red:#ff657a;--yellow:#f4c96b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}
+header{position:sticky;top:0;background:#0e1929;border-bottom:1px solid var(--line);padding:15px 17px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.brand{font-weight:900;letter-spacing:.5px}.brand span{color:var(--green)}.status{font-size:11px;color:var(--yellow)}
+main{max-width:850px;margin:auto;padding:17px 14px 45px}.eyebrow{font-size:10px;letter-spacing:1.3px;color:var(--muted);font-weight:800;margin:0 0 8px}
+h1{font-size:25px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#0d1726;border-radius:11px;padding:11px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:5px;font-size:15px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:21px 2px 8px}.section h2{font-size:16px;margin:0}.section small{color:var(--muted);font-size:11px}
+button,select{background:#1b2a40;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+button.primary{background:var(--green);color:#052218;border:0;font-weight:800;width:100%;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}td{padding:10px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right}.muted{color:var(--muted)}.up{color:var(--green)}.down{color:var(--red)}
+.signal{display:flex;justify-content:space-between;gap:10px;align-items:center}.signal strong{font-size:20px}.lights{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}.light{display:flex;align-items:center;gap:9px;background:#0d1726;border:1px solid var(--line);border-radius:11px;padding:10px;font-size:12px}.dot{width:12px;height:12px;border-radius:50%;background:#718096;box-shadow:0 0 0 3px #71809622;flex:none}.dot.long{background:var(--green);box-shadow:0 0 0 3px #39d6a022}.dot.short{background:var(--red);box-shadow:0 0 0 3px #ff657a22}.dot.neutral{background:var(--yellow);box-shadow:0 0 0 3px #f4c96b22}.tag{font-size:10px;border-radius:20px;padding:5px 8px;background:#26364c;color:var(--yellow)}
+.notice{font-size:12px;line-height:1.55;color:#f2dfb5;background:#2b261b;border-left:3px solid var(--yellow);padding:11px;border-radius:8px}
+label{display:block;color:var(--muted);font-size:11px;margin:10px 0 5px}select{width:100%}
+footer{text-align:center;color:#73849a;font-size:10px;line-height:1.5;padding:18px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand">◈ CRYPTO <span>IA PRO</span></div><div class="status" id="connection">● CONECTANDO OKX…</div></header>
+<main>
+<p class="eyebrow">PAINEL DE MERCADO · FUTUROS USDT</p><h1>Visão do mercado</h1><p class="sub">Dados públicos da OKX. Monitoramento e análise técnica em modo somente leitura.</p>
+<div class="grid">
+ <div class="stat"><small>Capital de referência</small><b>R$ 1.000,00</b></div>
+ <div class="stat"><small>Risco por operação</small><b>0,5% · R$ 5,00</b></div>
+ <div class="stat"><small>Limite diário</small><b>1,5% · R$ 15,00</b></div>
+ <div class="stat"><small>Execução</small><b>Manual</b></div>
+</div>
+<div class="section"><h2>10 moedas monitoradas</h2><small id="updated">Aguardando atualização</small></div>
+<div class="card"><table><tbody id="markets"><tr><td colspan="3" class="muted">Carregando cotações reais…</td></tr></tbody></table></div>
+<div class="section"><h2>Central de análise</h2><small>Scalp / day trade / swing curto</small></div>
+<div class="card">
+<label for="pair">Contrato</label><select id="pair"></select>
+<p class="sub">A leitura cruza candles fechados de 5m, 15m, 1H e 4H. Os tempos maiores filtram a tendência; os menores procuram o gatilho. Troque o contrato para analisar outra moeda.</p>
+<div style="height:12px"></div>
+<div class="signal"><div><p class="eyebrow">LEITURA DO CENÁRIO</p><strong id="direction">Aguardando candles</strong></div><span class="tag" id="confidence">SEM SINAL</span></div>
+<p class="sub" id="reason" style="margin-top:9px">A análise será liberada quando os candles forem carregados.</p>
+<div class="lights"><div class="light"><span class="dot" id="dot5"></span><span><b>5 minutos</b><br><span id="bias5">Aguardando candles</span></span></div><div class="light"><span class="dot" id="dot15"></span><span><b>15 minutos</b><br><span id="bias15">Aguardando candles</span></span></div><div class="light"><span class="dot" id="dot1h"></span><span><b>1 hora</b><br><span id="bias1h">Aguardando candles</span></span></div><div class="light"><span class="dot" id="dot4h"></span><span><b>4 horas</b><br><span id="bias4h">Aguardando candles</span></span></div></div>
+<div class="grid"><div class="stat"><small>Estrutura do mercado</small><b id="regime">—</b></div><div class="stat"><small>Suporte estimado</small><b id="support">—</b></div><div class="stat"><small>Resistência estimada</small><b id="resistance">—</b></div><div class="stat"><small>Volume atual / média</small><b id="volumeRatio">—</b></div></div>
+<p class="sub" id="candleRead">Leitura de candles: aguardando dados.</p>
+<div class="grid">
+ <div class="stat"><small>Preço de referência</small><b id="last">—</b></div>
+ <div class="stat"><small>RSI 15m</small><b id="rsi">—</b></div>
+ <div class="stat"><small>EMA 9 / 21 · 15m</small><b id="ema9">—</b><small id="ema21">—</small></div>
+ <div class="stat"><small>ATR 15m</small><b id="atr">—</b></div>
+</div>
+<div class="section"><h2>Plano de operação (simulado)</h2><small>R:R alvo 1:2</small></div>
+<div class="grid">
+ <div class="stat"><small>Entrada de referência</small><b id="entry">—</b></div>
+ <div class="stat"><small>Stop Loss</small><b id="stop">—</b></div>
+ <div class="stat"><small>Take Profit</small><b id="target">—</b></div>
+ <div class="stat"><small>Distância do stop</small><b id="stopPct">—</b></div>
+</div>
+<p class="sub" id="planNote">Aguardando alinhamento dos dois tempos gráficos.</p>
+<button class="primary" id="refresh">Atualizar análise</button>
+</div>
+<div class="section"><h2>Gestão de risco (simulador)</h2><small>Sem envio de ordens</small></div>
+<div class="card"><label for="riskUsd">Perda máxima planejada (USDT)</label><input id="riskUsd" type="number" min="0.1" step="0.1" value="1" style="width:100%;background:#1b2a40;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px"><label for="leverage">Alavancagem pretendida (apenas simulação)</label><select id="leverage"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>20</option><option>50</option><option>100</option></select><div class="grid" style="margin-top:10px"><div class="stat"><small>Notional teórico máximo</small><b id="notional">—</b></div><div class="stat"><small>Margem teórica</small><b id="margin">—</b></div></div><p class="sub" id="riskNote">Aguardando distância do stop. Cálculo simplificado, sem taxas, funding, slippage ou margem de manutenção.</p></div>
+
+<div class="section"><h2>Desempenho automático</h2><small>Backtest dos sinais · simulação</small></div>
+<div class="card" id="performance">
+ <p class="sub">A IA registra sinais LONG/SHORT quando a estratégia multi-tempo fica alinhada e acompanha TP/SL usando candles da OKX.</p>
+ <div class="grid">
+  <div class="stat"><small>GREEN · esta semana</small><b class="up" id="wins">0</b></div>
+  <div class="stat"><small>LOSS · esta semana</small><b class="down" id="losses">0</b></div>
+  <div class="stat"><small>Inconclusivos</small><b id="ambiguous">0</b></div>
+  <div class="stat"><small>Em acompanhamento</small><b id="openSignals">0</b></div>
+ </div>
+ <div class="stat" style="margin-top:9px"><small>Taxa de acerto (GREEN ÷ GREEN + LOSS)</small><b id="winRate">—</b></div>
+ <p class="sub" id="trackerStatus" style="margin:10px 0 0">Inicializando monitor de sinais…</p>
+ <div class="section"><h2>Últimos sinais</h2><small id="signalCount">0 registrados</small></div>
+ <div style="overflow-x:auto"><table><thead><tr><td>Ativo / lado</td><td>Entrada</td><td>TP / SL</td><td>Resultado</td></tr></thead><tbody id="signalRows"><tr><td colspan="4" class="muted">Nenhum sinal registrado ainda.</td></tr></tbody></table></div>
+ <button id="exportSignals" style="width:100%;margin-top:10px">Exportar histórico CSV</button>
+ <button id="clearSignals" style="width:100%;margin-top:8px">Apagar histórico deste navegador</button>
+</div>
+
+<div class="section"><h2>Monitoramento na nuvem · v0.9</h2><small>Worker + banco D1</small></div>
+<div class="card" id="cloudPanel">
+ <p class="sub">Depois de publicar o Worker no Cloudflare e criar o banco D1, cole aqui o endereço público do Worker. O monitoramento continuará no servidor mesmo quando esta página estiver fechada.</p>
+ <label for="workerUrl">Endereço do Worker Cloudflare</label>
+ <input id="workerUrl" type="url" placeholder="https://crypto-ia-pro-monitor.seuusuario.workers.dev" style="width:100%;background:#1b2a40;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px">
+ <button class="primary" id="saveWorker">Conectar monitoramento na nuvem</button>
+ <p class="sub" id="cloudStatus" style="margin-top:10px">Worker ainda não configurado.</p>
+ <div class="grid">
+  <div class="stat"><small>GREEN · 7 dias</small><b class="up" id="cloudWins">—</b></div>
+  <div class="stat"><small>LOSS · 7 dias</small><b class="down" id="cloudLosses">—</b></div>
+  <div class="stat"><small>Inconclusivos</small><b id="cloudInc">—</b></div>
+  <div class="stat"><small>Taxa de acerto</small><b id="cloudRate">—</b></div>
+ </div>
+ <p class="sub" id="weeklyReport" style="margin-top:10px">Relatório semanal aguardando a primeira consolidação.</p>
+ <div class="section"><h2>Últimos sinais salvos na nuvem</h2><small id="cloudSignalCount">—</small></div>
+ <div style="overflow-x:auto"><table><thead><tr><td>Ativo / lado</td><td>Entrada</td><td>TP / SL</td><td>Resultado</td></tr></thead><tbody id="cloudSignalRows"><tr><td colspan="4" class="muted">Conecte o Worker para carregar o histórico.</td></tr></tbody></table></div>
+ <button id="refreshCloud" style="width:100%">Atualizar dados da nuvem</button>
+</div>
+
+<div class="notice"><b>Limites desta versão 0.9:</b> usa dados públicos da OKX e regras técnicas determinísticas, não uma IA preditiva. Suporte/resistência são estimativas por extremos recentes; lateralização é uma classificação aproximada. Notícias não estão conectadas nesta versão e devem ser verificadas manualmente. Os níveis são educacionais, não recomendações. Não acessa sua conta, não envia ordens e não garante resultados. Teste em simulação antes de usar dinheiro real. Alavancagem alta pode liquidar a posição rapidamente; stop não garante preço de execução.</div>
+<footer>Crypto IA Pro · v0.9 · Cloudflare Worker + D1 · iPhone / Windows · OKX REST + WebSocket · Análise multi-tempo · Somente leitura · Sem execução de ordens</footer>
+</main>
+<script>
+const coins=['BTC','ETH','SOL','XRP','DOGE','BNB','ADA','AVAX','LINK','LTC'];
+const ids=coins.map(x=>x+'-USDT-SWAP');
+const fmt=(v)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:Number(v)>100?2:6});
+let ws=null, reconnectTimer=null, candleCache={}, activeCandleArgs=[], manuallyClosed=false, heartbeatTimer=null, watchdogTimer=null, lastMessageAt=0, reconnectAttempts=0;
+const REST='https://www.okx.com/api/v5/market/candles';
+function mergeCandles(key, rows){
+ const map=new Map((candleCache[key]||[]).map(c=>[String(c[0]),c]));
+ (rows||[]).forEach(c=>map.set(String(c[0]),c));
+ candleCache[key]=[...map.values()].sort((a,b)=>Number(a[0])-Number(b[0])).slice(-200);
+}
+async function loadCandleHistory(id,tf){
+ const key=id+'|candle'+tf;
+ try{
+  const url=REST+'?instId='+encodeURIComponent(id)+'&bar='+encodeURIComponent(tf)+'&limit=100';
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok) throw new Error('HTTP '+response.status);
+  const json=await response.json();
+  if(json.code!=='0'||!Array.isArray(json.data)) throw new Error(json.msg||'Resposta inválida da OKX');
+  mergeCandles(key,json.data);
+  evaluateOutcomes(id);
+  evaluateSignal(id);
+  if(id===document.getElementById('pair').value) analyzeFromCache(id);
+ }catch(err){console.warn('Histórico '+tf+':',err);status('● OKX CONECTADA · HISTÓRICO '+tf+' PENDENTE','var(--yellow)');}
+}
+async function loadSelectedHistory(){
+ const jobs=ids.flatMap(id=>['5m','15m','1H','4H'].map(tf=>()=>loadCandleHistory(id,tf)));
+ let cursor=0;
+ const workers=Array.from({length:5},async()=>{while(cursor<jobs.length){const job=jobs[cursor++];await job();}});
+ await Promise.all(workers);
+ ids.forEach(id=>{evaluateSignal(id);});
+ analyzeFromCache(document.getElementById('pair').value);
+ renderPerformance();
+}
+const marketsEl=()=>document.getElementById('markets');
+function status(message,color='var(--yellow)'){
+ const el=document.getElementById('connection');el.textContent=message;el.style.color=color;
+}
+function renderMarkets(){
+ const rows=ids.map(id=>{
+  const t=window.tickerMap?.[id];
+  if(!t) return `<tr><td><b>${id.split('-')[0]}</b><br><span class="muted">Aguardando dados…</span></td><td>—</td><td>—</td></tr>`;
+  const change=Number(t.last)-Number(t.open24h);
+  const pct=Number(t.open24h)?change/Number(t.open24h)*100:0;
+  return `<tr><td><b>${id.split('-')[0]}</b><br><span class="muted">USDT perpétuo</span></td><td>${fmt(t.last)}</td><td class="${pct>=0?'up':'down'}">${pct>=0?'+':''}${pct.toFixed(2)}%</td></tr>`;
+ }).join('');
+ marketsEl().innerHTML=rows;
+}
+function send(args,op='subscribe'){
+ if(ws && ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({op,args}));
+}
+function candleArgs(){return ids.flatMap(instId=>['5m','15m','1H','4H'].map(tf=>({channel:'candle'+tf,instId})));}
+function subscribeCandle(){
+ const next=candleArgs();
+ if(activeCandleArgs.length&&ws?.readyState===WebSocket.OPEN) send(activeCandleArgs,'unsubscribe');
+ activeCandleArgs=next;
+ if(ws?.readyState===WebSocket.OPEN) send(next,'subscribe');
+ document.getElementById('direction').textContent='Aguardando candles 5m e 15m…';
+ document.getElementById('planNote').textContent='Buscando histórico e atualizações dos dois períodos.';
+ loadSelectedHistory();
+}
+
+function connect(){
+ manuallyClosed=false;
+ try{ws=new WebSocket('wss://ws.okx.com:8443/ws/v5/public');}
+ catch(e){status('● ERRO AO ABRIR CONEXÃO', 'var(--red)');return;}
+ ws.onopen=()=>{
+  reconnectAttempts=0;lastMessageAt=Date.now();
+  clearInterval(heartbeatTimer);clearInterval(watchdogTimer);
+  heartbeatTimer=setInterval(()=>{if(ws?.readyState===WebSocket.OPEN)ws.send('ping');},20000);
+  watchdogTimer=setInterval(()=>{if(ws?.readyState===WebSocket.OPEN&&Date.now()-lastMessageAt>60000){status('● SEM RESPOSTA DA OKX · RECONECTANDO…','var(--yellow)');ws.close();}},10000);
+  status('● OKX CONECTANDO…');
+  const args=ids.map(instId=>({channel:'tickers',instId}));
+  send(args,'subscribe');
+  subscribeCandle();
+ };
+ ws.onmessage=(event)=>{
+  lastMessageAt=Date.now();
+  if(event.data==='pong')return;
+  if(event.data==='ping'){if(ws?.readyState===WebSocket.OPEN)ws.send('pong');return;}
+  let msg;try{msg=JSON.parse(event.data)}catch{return;}
+  if(msg.event==='error'){status('● ERRO OKX: '+(msg.msg||msg.code),'var(--red)');return;}
+  if(!msg.arg||!Array.isArray(msg.data)) return;
+  if(msg.arg.channel==='tickers'){
+   window.tickerMap=window.tickerMap||{};
+   msg.data.forEach(t=>window.tickerMap[t.instId]=t);
+   renderMarkets();
+   const count=Object.keys(window.tickerMap).length;
+   status(count>=ids.length?'● OKX AO VIVO':'● RECEBENDO COTAÇÕES '+count+'/10',count>=ids.length?'var(--green)':'var(--yellow)');
+   document.getElementById('updated').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR');
+  }
+  if(msg.arg.channel && msg.arg.channel.startsWith('candle')){
+   const key=msg.arg.instId+'|'+msg.arg.channel;
+   mergeCandles(key,msg.data);
+   evaluateOutcomes(msg.arg.instId);
+   evaluateSignal(msg.arg.instId);
+   if(msg.arg.instId===document.getElementById('pair').value) analyzeFromCache(msg.arg.instId);
+   renderPerformance();
+  }
+ };
+ ws.onerror=()=>status('● FALHA NA CONEXÃO AO VIVO','var(--red)');
+ ws.onclose=()=>{
+  clearInterval(heartbeatTimer);clearInterval(watchdogTimer);
+  if(manuallyClosed)return;
+  status('● CONEXÃO INTERROMPIDA · RECONECTANDO…','var(--yellow)');
+  clearTimeout(reconnectTimer);const delay=Math.min(30000,2000*Math.pow(2,Math.min(reconnectAttempts++,4)));
+  reconnectTimer=setTimeout(connect,delay);
+ };
+}
+function ema(values,period){const k=2/(period+1);let out=values[0];for(let i=1;i<values.length;i++)out=values[i]*k+out*(1-k);return out;}
+function rsi(values,period=14){let gains=0,losses=0;for(let i=values.length-period;i<values.length;i++){const d=values[i]-values[i-1];if(d>0)gains+=d;else if(d<0)losses-=d;}const avgG=gains/period,avgL=losses/period;if(avgG===0&&avgL===0)return 50;if(avgL===0)return 100;if(avgG===0)return 0;return 100-(100/(1+avgG/avgL));}
+function atr(candles,period=14){
+ const tr=[];for(let i=1;i<candles.length;i++){const h=+candles[i][2],l=+candles[i][3],pc=+candles[i-1][4];tr.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)));}
+ if(tr.length<period)return NaN;return tr.slice(-period).reduce((a,b)=>a+b,0)/period;
+}
+function snapshot(id,tf){
+ const data=candleCache[id+'|candle'+tf];if(!data?.length)return null;
+ const candles=data.slice().filter(c=>Number(c[8])===1);
+ const closes=candles.map(c=>Number(c[4])).filter(Number.isFinite);
+ if(closes.length<30)return null;
+ return {candles,closes,last:closes.at(-1),e9:ema(closes.slice(-60),9),e21:ema(closes.slice(-80),21),rsi:rsi(closes),atr:atr(candles)};
+}
+function analyzeFromCache(id){
+ const a5=snapshot(id,'5m'),a15=snapshot(id,'15m'),a1h=snapshot(id,'1H'),a4h=snapshot(id,'4H');
+ if(!a5||!a15||!a1h||!a4h||!Number.isFinite(a15.atr)){document.getElementById('direction').textContent='CARREGANDO HISTÓRICO';document.getElementById('reason').textContent='Aguardando pelo menos 30 candles fechados em cada período. O histórico inicial é buscado automaticamente na OKX.';['dot5','dot15','dot1h','dot4h'].forEach(x=>document.getElementById(x).className='dot');[['bias5',a5],['bias15',a15],['bias1h',a1h],['bias4h',a4h]].forEach(([x,v])=>document.getElementById(x).textContent=v?'Dados recebidos':'Aguardando candles');return;}
+ const bias=x=>x.e9>x.e21&&x.last>x.e9&&x.rsi>=50&&x.rsi<72?'LONG':x.e9<x.e21&&x.last<x.e9&&x.rsi<=50&&x.rsi>28?'SHORT':'NEUTRO';
+ const b5=bias(a5),b15=bias(a15),b1h=bias(a1h),b4h=bias(a4h);
+ const dotClass=b=>b==='LONG'?'long':b==='SHORT'?'short':'neutral';[['dot5',b5],['dot15',b15],['dot1h',b1h],['dot4h',b4h]].forEach(([x,b])=>document.getElementById(x).className='dot '+dotClass(b));[['bias5',b5],['bias15',b15],['bias1h',b1h],['bias4h',b4h]].forEach(([x,b])=>document.getElementById(x).textContent=b);
+ const aligned=b5===b15&&b5!=='NEUTRO'&&b1h!== (b5==='LONG'?'SHORT':'LONG')&&b4h!==(b5==='LONG'?'SHORT':'LONG');
+ const candles=a15.candles.slice(-40), highs=candles.map(c=>+c[2]),lows=candles.map(c=>+c[3]),support=Math.min(...lows),resistance=Math.max(...highs),rangePct=(resistance-support)/a15.last*100;
+ const vols=candles.slice(-21,-1).map(c=>+c[5]),avgVol=vols.reduce((x,y)=>x+y,0)/Math.max(1,vols.length),curVol=+candles.at(-1)[5],volRatio=avgVol?curVol/avgVol:0;
+ const regime=rangePct<2.2?'LATERALIZAÇÃO PROVÁVEL':a1h.e9>a1h.e21&&a4h.e9>a4h.e21?'TENDÊNCIA DE ALTA':a1h.e9<a1h.e21&&a4h.e9<a4h.e21?'TENDÊNCIA DE BAIXA':'MERCADO MISTO';
+ const lastC=candles.at(-1),o=+lastC[1],h=+lastC[2],l=+lastC[3],c=+lastC[4],body=Math.abs(c-o),wickUp=h-Math.max(o,c),wickDown=Math.min(o,c)-l;
+ const candleRead=wickDown>body*1.8&&c>o?'Possível rejeição compradora':wickUp>body*1.8&&c<o?'Possível rejeição vendedora':c>o?'Último candle fechado positivo':'Último candle fechado negativo';
+ const entry=a15.last, risk=1.5*a15.atr, stop=aligned?(b5==='LONG'?entry-risk:entry+risk):NaN, target=aligned?(b5==='LONG'?entry+2*risk:entry-2*risk):NaN;
+ document.getElementById('regime').textContent=regime;document.getElementById('support').textContent=fmt(support);document.getElementById('resistance').textContent=fmt(resistance);document.getElementById('volumeRatio').textContent=volRatio.toFixed(2)+'× média';document.getElementById('candleRead').textContent=candleRead+'. Volume acima de 1,5× da média pode indicar participação elevada; não confirma direção sozinho.';
+ document.getElementById('last').textContent=fmt(entry);document.getElementById('rsi').textContent=a15.rsi.toFixed(1);document.getElementById('ema9').textContent=fmt(a15.e9);document.getElementById('ema21').textContent='EMA 21: '+fmt(a15.e21);document.getElementById('atr').textContent=fmt(a15.atr);
+ const d=document.getElementById('direction');d.className=aligned?(b15==='LONG'?'up':'down'):'neutral';d.textContent=aligned?'VIÉS '+b15:'SEM ENTRADA';
+ document.getElementById('confidence').textContent=aligned?'CONFLUÊNCIA MULTI-TF':'SEM CONFLUÊNCIA';
+ document.getElementById('reason').textContent=`5m: ${b5} · 15m: ${b15} · 1H: ${b1h} · 4H: ${b4h}. Regime: ${regime}. ${aligned?'Há confluência técnica, mas aguarde rompimento/reteste ou rejeição confirmada.':'Sem alinhamento suficiente: a IA fica em ESPERA.'}`;
+ document.getElementById('entry').textContent=aligned?fmt(entry):'—';document.getElementById('stop').textContent=aligned?fmt(stop):'—';document.getElementById('target').textContent=aligned?fmt(target):'—';document.getElementById('stopPct').textContent=aligned?(risk/entry*100).toFixed(2)+'%':'—';
+ document.getElementById('planNote').textContent=aligned?`Plano educacional: stop técnico de referência = 1,5 × ATR(15m); alvo = 2 × risco. Verifique se o alvo não está além de suporte/resistência relevante e se há espaço até a próxima zona. Custos e funding não incluídos.`:'Sem confluência suficiente: nenhum plano de entrada. Aguarde novo fechamento e confirmação.';
+ updateRiskCalculator(aligned?risk/entry:NaN);
+}
+
+const SIGNAL_STORE='cryptoIAPro_v08_signals';
+let signalLedger=[];
+try{signalLedger=JSON.parse(localStorage.getItem(SIGNAL_STORE)||'[]');if(!Array.isArray(signalLedger))signalLedger=[];}catch(e){signalLedger=[];}
+function saveLedger(){try{localStorage.setItem(SIGNAL_STORE,JSON.stringify(signalLedger));}catch(e){document.getElementById('trackerStatus').textContent='Armazenamento local indisponível; exporte o CSV para não perder os registros.';}}
+function weekStart(ts){const d=new Date(ts);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d.getTime();}
+function evaluateSignal(id){
+ const a5=snapshot(id,'5m'),a15=snapshot(id,'15m'),a1h=snapshot(id,'1H'),a4h=snapshot(id,'4H');
+ if(!a5||!a15||!a1h||!a4h||!Number.isFinite(a15.atr))return;
+ const bias=x=>x.e9>x.e21&&x.last>x.e9&&x.rsi>=50&&x.rsi<72?'LONG':x.e9<x.e21&&x.last<x.e9&&x.rsi<=50&&x.rsi>28?'SHORT':'NEUTRO';
+ const b5=bias(a5),b15=bias(a15),b1h=bias(a1h),b4h=bias(a4h);
+ const aligned=b5===b15&&b5!=='NEUTRO'&&b1h!==(b5==='LONG'?'SHORT':'LONG')&&b4h!==(b5==='LONG'?'SHORT':'LONG');
+ const last5=a5.candles.at(-1), candleTs=Number(last5?.[0]);
+ if(!aligned||!Number.isFinite(candleTs))return;
+ const duplicate=signalLedger.some(s=>s.id===id&&s.triggerTs===candleTs);
+ if(duplicate)return;
+ const entry=a15.last,risk=1.5*a15.atr,side=b5;
+ if(!(entry>0&&risk>0))return;
+ const signal={uid:id+'-'+candleTs,id,coin:id.split('-')[0],side,triggerTs:candleTs,createdAt:Date.now(),entry,tp:side==='LONG'?entry+2*risk:entry-2*risk,sl:side==='LONG'?entry-risk:entry+risk,status:'OPEN',closedAt:null,exitPrice:null};
+ signalLedger.unshift(signal);
+ if(signalLedger.length>5000)signalLedger=signalLedger.slice(0,5000);
+ saveLedger();
+}
+function evaluateOutcomes(id){
+ const candles=candleCache[id+'|candle5m']||[];
+ if(!candles.length)return;
+ let changed=false;
+ for(const s of signalLedger){
+  if(s.id!==id||s.status!=='OPEN')continue;
+  const later=candles.filter(c=>Number(c[0])>s.triggerTs&&Number(c[8])===1);
+  for(const c of later){
+   const hi=Number(c[2]),lo=Number(c[3]);
+   const hitTP=s.side==='LONG'?hi>=s.tp:lo<=s.tp;
+   const hitSL=s.side==='LONG'?lo<=s.sl:hi>=s.sl;
+   if(hitTP&&hitSL){s.status='INCONCLUSIVE';s.closedAt=Number(c[0]);s.exitPrice=null;changed=true;break;}
+   if(hitTP){s.status='GREEN';s.closedAt=Number(c[0]);s.exitPrice=s.tp;changed=true;break;}
+   if(hitSL){s.status='LOSS';s.closedAt=Number(c[0]);s.exitPrice=s.sl;changed=true;break;}
+  }
+ }
+ if(changed)saveLedger();
+}
+function renderPerformance(){
+ const now=Date.now(),start=weekStart(now);
+ const closed=signalLedger.filter(s=>s.closedAt&&s.closedAt>=start);
+ const wins=closed.filter(s=>s.status==='GREEN').length;
+ const losses=closed.filter(s=>s.status==='LOSS').length;
+ const inconclusive=closed.filter(s=>s.status==='INCONCLUSIVE').length;
+ const open=signalLedger.filter(s=>s.status==='OPEN').length;
+ const denom=wins+losses;
+ const el=id=>document.getElementById(id);
+ if(!el('wins'))return;
+ el('wins').textContent=wins;el('losses').textContent=losses;el('ambiguous').textContent=inconclusive;el('openSignals').textContent=open;
+ el('winRate').textContent=denom?((wins/denom)*100).toFixed(2)+'%':'—';
+ el('signalCount').textContent=signalLedger.length+' registrados';
+ el('trackerStatus').textContent='Histórico salvo neste navegador · semana iniciada em '+new Date(start).toLocaleDateString('pt-BR')+'. Monitoramento ativo enquanto esta página estiver aberta.';
+ const rows=signalLedger.slice(0,12).map(s=>`<tr><td><b>${s.coin}</b><br><span class="muted">${s.side}</span></td><td>${fmt(s.entry)}</td><td><span class="up">${fmt(s.tp)}</span><br><span class="down">${fmt(s.sl)}</span></td><td>${s.status==='GREEN'?'<span class="up">GREEN</span>':s.status==='LOSS'?'<span class="down">LOSS</span>':s.status==='OPEN'?'<span class="muted">ABERTO</span>':'<span style="color:var(--yellow)">INCONCLUSIVO</span>'}</td></tr>`).join('');
+ el('signalRows').innerHTML=rows||'<tr><td colspan="4" class="muted">Nenhum sinal registrado ainda.</td></tr>';
+}
+function exportSignalCsv(){
+ const headers=['coin','side','createdAt','entry','tp','sl','status','closedAt','exitPrice'];
+ const lines=[headers.join(';'),...signalLedger.map(s=>headers.map(k=>JSON.stringify(s[k]??'')).join(';'))];
+ const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='crypto-ia-pro-historico-sinais.csv';a.click();URL.revokeObjectURL(url);
+}
+
+function updateRiskCalculator(stopFraction){const risk=Number(document.getElementById('riskUsd').value),lev=Number(document.getElementById('leverage').value);if(!(stopFraction>0)||!(risk>0)){document.getElementById('notional').textContent='—';document.getElementById('margin').textContent='—';document.getElementById('riskNote').textContent='Aguardando distância válida do stop e risco em USDT.';return;}const notional=risk/stopFraction,margin=notional/lev;document.getElementById('notional').textContent='US$ '+fmt(notional);document.getElementById('margin').textContent='US$ '+fmt(margin);document.getElementById('riskNote').textContent=`Estimativa matemática: perda planejada US$ ${fmt(risk)} para stop de ${(stopFraction*100).toFixed(2)}%. A margem teórica a ${lev}× é US$ ${fmt(margin)}. Isto NÃO estima preço de liquidação nem garante que o stop execute nesse preço.`;}
+const CLOUD_URL_KEY='cryptoIAPro_v09_worker_url';
+function cloudBase(){return (localStorage.getItem(CLOUD_URL_KEY)||'').trim().replace(/\/$/,'');}
+async function refreshCloud(){
+ const base=cloudBase(); if(!base){document.getElementById('cloudStatus').textContent='Cole o endereço do Worker após a publicação no Cloudflare.';return;}
+ const statusEl=document.getElementById('cloudStatus');statusEl.textContent='Consultando serviço na nuvem…';
+ try{
+  const [h,s,w,l]=await Promise.all([fetch(base+'/api/health',{cache:'no-store'}),fetch(base+'/api/summary',{cache:'no-store'}),fetch(base+'/api/weekly',{cache:'no-store'}),fetch(base+'/api/signals?limit=12',{cache:'no-store'})]);
+  if(!h.ok||!s.ok||!w.ok||!l.ok)throw new Error('Worker respondeu com erro HTTP. Confira a publicação e o banco D1.');
+  const health=await h.json(),summary=await s.json(),weekly=await w.json(),ledger=await l.json();
+  if(health.status!=='online')throw new Error('Serviço não confirmou status online.');
+  document.getElementById('cloudWins').textContent=summary.greens??0;
+  document.getElementById('cloudLosses').textContent=summary.losses??0;
+  document.getElementById('cloudInc').textContent=summary.inconclusive??0;
+  document.getElementById('cloudRate').textContent=summary.win_rate==null?'—':Number(summary.win_rate).toFixed(1)+'%';
+  const last=health.last_run;
+  statusEl.textContent='● SERVIÇO ONLINE · última execução: '+(last?new Date(last.ran_at).toLocaleString('pt-BR'):'aguardando primeiro ciclo')+' · '+(last?.symbols_ok??0)+'/10 ativos consultados · erros: '+(last?.errors??0)+'.';
+  const r=weekly.report;
+  const fmtCloud=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:Number(v)>100?2:6});
+  const cloudRows=(ledger.signals||[]).map(x=>`<tr><td><b>${x.coin}</b><br><span class=\"muted\">${x.side}</span></td><td>${fmtCloud(x.entry)}</td><td><span class=\"up\">${fmtCloud(x.tp)}</span><br><span class=\"down\">${fmtCloud(x.sl)}</span></td><td>${x.status==='GREEN'?'<span class=\"up\">GREEN</span>':x.status==='LOSS'?'<span class=\"down\">LOSS</span>':x.status==='OPEN'?'<span class=\"muted\">ABERTO</span>':'INCONCLUSIVO'}</td></tr>`).join('');
+  document.getElementById('cloudSignalRows').innerHTML=cloudRows||'<tr><td colspan=\"4\" class=\"muted\">Nenhum sinal registrado na nuvem.</td></tr>';
+  document.getElementById('cloudSignalCount').textContent=(ledger.signals||[]).length+' exibidos';
+  document.getElementById('weeklyReport').textContent=r?`Último relatório semanal (${new Date(r.period_start).toLocaleDateString('pt-BR')} a ${new Date(r.period_end).toLocaleDateString('pt-BR')}): ${r.greens} GREEN · ${r.losses} LOSS · ${r.inconclusive} inconclusivos · ${r.open_count} em aberto · acerto ${r.win_rate==null?'—':Number(r.win_rate).toFixed(1)+'%'}.`:'O primeiro relatório será consolidado na próxima segunda-feira às 00:05 UTC.';
+ }catch(e){statusEl.textContent='● NÃO CONECTADO · '+e.message;}
+}
+function configureCloud(){
+ const field=document.getElementById('workerUrl');
+ document.getElementById('saveWorker').addEventListener('click',()=>{const v=field.value.trim().replace(/\/$/,'');if(!/^https:\/\//i.test(v)){document.getElementById('cloudStatus').textContent='Informe um endereço HTTPS válido do Worker.';return;}localStorage.setItem(CLOUD_URL_KEY,v);refreshCloud();});
+ document.getElementById('refreshCloud').addEventListener('click',refreshCloud);
+ field.value=cloudBase();
+ if(cloudBase()){refreshCloud();setInterval(refreshCloud,60000);}
+}
+
+function init(){
+ const sel=document.getElementById('pair');ids.forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=id;sel.appendChild(o)});
+ renderMarkets();
+ document.getElementById('riskUsd').addEventListener('input',()=>{const p=Number(document.getElementById('stopPct').textContent.replace('%',''))/100;updateRiskCalculator(p);});document.getElementById('leverage').addEventListener('change',()=>{const p=Number(document.getElementById('stopPct').textContent.replace('%',''))/100;updateRiskCalculator(p);});
+ document.getElementById('refresh').addEventListener('click',()=>{if(ws?.readyState===WebSocket.OPEN){subscribeCandle();status('● ATUALIZANDO…');}else connect();});
+ sel.addEventListener('change',()=>{analyzeFromCache(sel.value);});
+ document.getElementById('exportSignals').addEventListener('click',exportSignalCsv);
+ document.getElementById('clearSignals').addEventListener('click',()=>{if(confirm('Apagar todo o histórico de sinais salvo neste navegador?')){signalLedger=[];saveLedger();renderPerformance();}});
+ renderPerformance();
+ configureCloud();
+ connect();
+}
+window.addEventListener('pagehide',()=>{manuallyClosed=true;clearTimeout(reconnectTimer);if(ws)ws.close();});
+init();
+</script></body></html>

@@ -1,0 +1,11 @@
+name = "crypto-ia-pro-monitor"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["* * * * *", "5 0 * * MON"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "crypto-ia-pro"
+database_id = "COLE_AQUI_O_ID_DO_D1"
